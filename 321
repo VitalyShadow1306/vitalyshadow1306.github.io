@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Интерактивная головоломка: решите последовательность чисел, чтобы получить доступ к секретной информации на GitHub Pages.">
+    <title>🔐 Головоломка доступа | GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкий эффект секретности, но текст можно копировать */
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1f, #03060c);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Основная карточка */
+        .puzzle-card {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(15, 25, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(72, 187, 255, 0.15);
+            padding: 2rem 1.8rem;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(80, 180, 255, 0.3);
+        }
+
+        .puzzle-card:hover {
+            box-shadow: 0 30px 55px rgba(0, 20, 60, 0.6), 0 0 0 1px rgba(80, 200, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E6F7FF, #7BC9FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #b0d4ff;
+            font-weight: 400;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed #2c4f6e;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 1.2rem;
+            padding-bottom: 0.3rem;
+        }
+
+        .description {
+            text-align: center;
+            color: #cbdbe6;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            background: rgba(0, 20, 40, 0.6);
+            padding: 0.6rem 1rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-weight: 400;
+        }
+
+        /* Блок последовательности */
+        .sequence-block {
+            background: #07121f;
+            border-radius: 2rem;
+            padding: 1.2rem;
+            text-align: center;
+            margin-bottom: 1.8rem;
+            border: 1px solid #2d5470;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .sequence {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            color: #b9ecff;
+            text-shadow: 0 0 5px #00a6ff40;
+            word-break: break-word;
+        }
+
+        .question {
+            display: inline-block;
+            background: #0e2a3b;
+            padding: 0 10px;
+            border-radius: 20px;
+            color: #ffd966;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; text-shadow: 0 0 0px #ffb347; }
+            100% { opacity: 1; text-shadow: 0 0 6px #ffb347; }
+        }
+
+        /* Поле ввода и кнопки */
+        .input-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin: 1.5rem 0 1rem;
+            justify-content: center;
+        }
+
+        .input-number {
+            flex: 2;
+            min-width: 160px;
+            background: #0a111c;
+            border: 2px solid #2e577a;
+            border-radius: 60px;
+            padding: 0.9rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #f0fcff;
+            text-align: center;
+            transition: all 0.2s;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .input-number:focus {
+            outline: none;
+            border-color: #3e9eff;
+            box-shadow: 0 0 12px #3e9eff80;
+            background: #0c1422;
+        }
+
+        .input-number.error-shake {
+            border-color: #ff5e7c;
+            animation: shake 0.35s ease-in-out 0s 2;
+            background: #2f1520;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        button {
+            background: linear-gradient(105deg, #1f3a4b, #0e2a38);
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #ddf4ff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid #3c779b;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: linear-gradient(105deg, #2c526e, #1a4055);
+            transform: scale(0.97);
+            border-color: #6db4e0;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 30, 60, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #checkBtn {
+            background: linear-gradient(105deg, #1f5e7e, #0e4a62);
+            box-shadow: 0 2px 6px #00a3ff30;
+        }
+
+        #resetBtn {
+            background: linear-gradient(105deg, #2c3e4e, #192f3c);
+        }
+
+        /* Подсказка */
+        .hint {
+            background: #07121fbb;
+            border-left: 4px solid #ffb347;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #bbdef5;
+            margin: 1rem 0 0.5rem;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .message {
+            text-align: center;
+            min-height: 3rem;
+            margin: 0.8rem 0;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .error-msg {
+            color: #ff8a92;
+            background: #2f1420b3;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .success-msg {
+            color: #9effcf;
+            background: #14532db3;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        /* Секретный блок (изначально скрыт) */
+        .secret-info {
+            margin-top: 1.8rem;
+            background: radial-gradient(ellipse at top, #0d2b2f, #04161f);
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            border: 1px solid #44ddff;
+            box-shadow: 0 15px 25px -12px black;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            backdrop-filter: blur(8px);
+        }
+
+        .secret-info.hidden {
+            display: none;
+        }
+
+        .secret-content {
+            text-align: center;
+        }
+
+        .secret-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 4px gold);
+        }
+
+        .secret-content h2 {
+            font-size: 1.6rem;
+            background: linear-gradient(120deg, #f9f3c1, #ffda88);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 0.3rem 0 0.7rem;
+        }
+
+        .secret-content p {
+            color: #eef5ff;
+            margin: 0.8rem 0;
+            line-height: 1.4;
+            font-size: 1rem;
+        }
+
+        .secret-content strong {
+            color: #ffd966;
+            font-weight: 700;
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5f7f9e;
+            border-top: 1px solid #1e3a4a;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 550px) {
+            .puzzle-card {
+                padding: 1.5rem;
+            }
+            .sequence {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+            .input-number {
+                padding: 0.7rem 1rem;
+            }
+            button {
+                padding: 0 1.2rem;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* анимация всплытия секрета */
+        @keyframes glowReveal {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(4px);}
+            100% { opacity: 1; transform: translateY(0); filter: blur(0);}
+        }
+
+        .secret-info:not(.hidden) {
+            animation: glowReveal 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+<div class="puzzle-card">
+    <h1>
+        <span>🔐</span> ГОЛОВОЛОМКА
+    </h1>
+    <div style="text-align: center;">
+        <div class="sub">⚡ доступ к информации ⚡</div>
+    </div>
+    <p class="description">
+        Только решив шифр последовательности, вы откроете секретный блок.  
+        Внимание, логика за гранью очевидного!
+    </p>
+
+    <div class="sequence-block">
+        <div class="sequence">
+            3 , 5 , 9 , 17 , <span class="question">❓</span>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="number" id="codeInput" class="input-number" placeholder="Введите следующее число" step="1" autocomplete="off">
+        <button id="checkBtn">🔓 ПРОВЕРИТЬ</button>
+        <button id="resetBtn">⟳ СБРОС</button>
+    </div>
+
+    <div class="hint">
+        💡 Подсказка: 3 → 5 (удвой и вычти 1); 5 → 9; 9 → 17 ...  
+        Или формула: 2ⁿ + 1 (n = 1,2,3,4...). Найдите следующее.
+    </div>
+
+    <div id="messageBox" class="message"></div>
+
+    <!-- Секретный блок информации -->
+    <div id="secretBlock" class="secret-info hidden">
+        <div class="secret-content">
+            <div class="secret-icon">🗝️✨</div>
+            <h2>🔓 ДОСТУП РАЗРЕШЁН</h2>
+            <p>Поздравляю! Вы взломали цифровой замок. </p>
+            <p>📜 <strong>Секретная информация:</strong><br>
+            «GitHub Pages — мощный бесплатный инструмент для хостинга статических сайтов,  
+            который поддерживает собственные домены, SSL и автоматические сборки из репозиториев.  
+            Но главный секрет: вы научились видеть закономерности там, где их не замечают другие!  
+            🧠 Правильный ответ — <strong style="font-size:1.2rem;">33</strong> (17*2 - 1 = 33 или 2⁵+1 = 33).  
+            Используйте эту силу мудро!»</p>
+            <p>⭐ Теперь вы можете рассказать друзьям о своей находчивости.<br>
+            <span style="font-size:0.85rem;">#ГоловоломкаПройдена #GitHubPages</span></p>
+        </div>
+    </div>
+
+    <footer>
+        🧩 реши головоломку → получи истину | GitHub Pages challenge
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // DOM элементы
+        const inputField = document.getElementById('codeInput');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const secretDiv = document.getElementById('secretBlock');
+        const messageBox = document.getElementById('messageBox');
+
+        // Правильный ответ (числовой)
+        const CORRECT_ANSWER = 33;
+
+        // Функция для отображения сообщения (успех/ошибка)
+        function showMessage(text, isError = true) {
+            messageBox.innerHTML = `<span class="${isError ? 'error-msg' : 'success-msg'}">${text}</span>`;
+            // Автоочистка через 3 секунды, но только если это не перманентный успех
+            if (isError) {
+                setTimeout(() => {
+                    if (messageBox.innerHTML.includes(text)) {
+                        // не стираем, если появилось новое сообщение
+                        if (messageBox.innerHTML === `<span class="error-msg">${text}</span>`) {
+                            messageBox.innerHTML = '';
+                        }
+                    }
+                }, 2700);
+            }
+        }
+
+        // Функция очистки ошибок и визуальных эффектов
+        function clearInputErrorStyle() {
+            inputField.classList.remove('error-shake');
+        }
+
+        // Эффект тряски при ошибке
+        function shakeInput() {
+            inputField.classList.add('error-shake');
+            setTimeout(() => {
+                inputField.classList.remove('error-shake');
+            }, 500);
+        }
+
+        // Проверка: открыт ли уже секрет
+        function isSecretRevealed() {
+            return !secretDiv.classList.contains('hidden');
+        }
+
+        // Открыть секретную информацию (с эффектом)
+        function revealSecret() {
+            if (isSecretRevealed()) return; // уже открыто
+            secretDiv.classList.remove('hidden');
+            // Показываем приятное сообщение об успехе
+            showMessage('✅ ДОСТУП ПОЛУЧЕН! Секретная информация разблокирована.', false);
+            // Дополнительно чистим любые ошибки
+            clearInputErrorStyle();
+            // Небольшая анимация для поля (можно подсветить зелёным, но необязательно)
+            inputField.style.borderColor = '#66ff99';
+            setTimeout(() => {
+                if (inputField) inputField.style.borderColor = '';
+            }, 800);
+        }
+
+        // Сброс всего: скрываем секрет, очищаем поле, сообщения, убираем стили
+        function resetPuzzle() {
+            // Скрываем секретный блок, если он виден
+            if (!secretDiv.classList.contains('hidden')) {
+                secretDiv.classList.add('hidden');
+            }
+            // Очищаем поле ввода
+            inputField.value = '';
+            // Убираем сообщения
+            messageBox.innerHTML = '';
+            // Убираем стили ошибок
+            clearInputErrorStyle();
+            inputField.style.borderColor = ''; // сброс дополнительного стиля
+            // Дополнительно фокус на поле
+            inputField.focus();
+            // Небольшая подсказка в консоль или можно вывести всплывашку, но не перегружаем
+            // можно вывести тихое уведомление в message на секунду, но не обязательно
+            const tempMsg = document.createElement('div');
+            // но чтобы не мешать, просто выведем исчезающее уведомление, если нужно
+            let resetNotify = document.createElement('span');
+            resetNotify.className = 'success-msg';
+            resetNotify.textContent = '🔄 Головоломка сброшена. Попробуйте снова!';
+            messageBox.innerHTML = '';
+            messageBox.appendChild(resetNotify);
+            setTimeout(() => {
+                if (messageBox.firstChild === resetNotify) {
+                    messageBox.innerHTML = '';
+                }
+            }, 1800);
+        }
+
+        // Основная логика проверки ответа
+        function verifyAnswer() {
+            // 1. Если секрет уже открыт — сообщаем и не даём повторно "пройти"
+            if (isSecretRevealed()) {
+                showMessage('🔒 Информация уже разблокирована! Нажмите «СБРОС», чтобы пройти заново.', true);
+                shakeInput(); // легкий намёк, что сейчас не нужно вводить
+                return;
+            }
+
+            // Получаем значение из поля ввода, очищаем пробелы, преобразуем в число
+            let rawValue = inputField.value.trim();
+            if (rawValue === "") {
+                showMessage('❓ Введите число — разгадайте последовательность!', true);
+                shakeInput();
+                return;
+            }
+
+            const numberValue = Number(rawValue);
+            if (isNaN(numberValue) || !Number.isInteger(numberValue)) {
+                showMessage('⚠️ Требуется целое число! Подсказка: закономерность даёт натуральное число.', true);
+                shakeInput();
+                return;
+            }
+
+            // Проверка на правильность
+            if (numberValue === CORRECT_ANSWER) {
+                // ПОБЕДА! открываем секрет
+                revealSecret();
+                // Дополнительно можно заблокировать поле? нет, пользователь может сбросить
+            } else {
+                // Неправильный ответ
+                showMessage(`❌ Неверно! Число ${numberValue} не подходит. Внимательнее к закономерности. Попробуйте ещё.`, true);
+                shakeInput();
+                // Если секрет скрыт, то ничего не меняем
+                inputField.value = '';    // опционально: очистить поле для новой попытки? Удобнее оставить неверный ответ чтобы исправить, но очистим для удобства? 
+                // Лучше очистить, чтобы не пришлось стирать, но некоторые хотят видеть свою ошибку. 
+                // По UX: оставляем введенное значение, но подсветим красным. Не будем стирать, чтобы пользователь мог сравнить.
+                // (не стираем)
+                inputField.focus();
+            }
+        }
+
+        // Обработчик нажатия Enter
+        function onEnterKey(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                verifyAnswer();
+            }
+        }
+
+        // Привязка событий
+        checkBtn.addEventListener('click', verifyAnswer);
+        resetBtn.addEventListener('click', resetPuzzle);
+        inputField.addEventListener('keypress', onEnterKey);
+        
+        // Дополнительная инициализация: фокус на поле для удобства
+        inputField.focus();
+
+        // Красивый стартовый эффект: приветственное сообщение без навязчивости
+        setTimeout(() => {
+            if (!isSecretRevealed() && messageBox.innerHTML === '') {
+                const greetMsg = document.createElement('span');
+                greetMsg.className = 'hint';
+                greetMsg.style.background = 'transparent';
+                greetMsg.style.padding = '0';
+                greetMsg.style.fontSize = '0.85rem';
+                greetMsg.style.color = '#8bb9fe';
+                greetMsg.innerHTML = '💬 Введите число и нажмите "ПРОВЕРИТЬ" ...';
+                messageBox.appendChild(greetMsg);
+                setTimeout(() => {
+                    if (messageBox.firstChild === greetMsg && !isSecretRevealed()) {
+                        messageBox.innerHTML = '';
+                    }
+                }, 3000);
+            }
+        }, 500);
+    })();
+</script>
+</body>
+</html>
